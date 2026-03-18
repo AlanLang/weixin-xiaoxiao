@@ -29,7 +29,9 @@ const commands: Command[] = [
 
 /** 路由消息：命中预设命令则执行，否则回退到 AI */
 export async function route(frame: WsFrame, client: WSClient): Promise<void> {
-  const text = frame.body.text?.content?.trim() ?? "";
+  const raw = frame.body.text?.content ?? "";
+  // 去掉群聊中 @机器人 的前缀，如 "@晓晓 我的PR" → "我的PR"
+  const text = raw.replace(/^@\S+\s*/, "").trim();
 
   const command = commands.find((cmd) => cmd.match(text));
   if (command) {
