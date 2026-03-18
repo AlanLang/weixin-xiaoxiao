@@ -46,6 +46,6 @@ export function formatPRList(prs: BitbucketPR[], username: string): string {
   }
 
   return prs
-    .map((pr) => `[${pr.title}](${pr.links.self[0].href})`)
+    .map((pr) => `- [${pr.title}](${pr.links.self[0].href})`)
     .join("\n");
 }
