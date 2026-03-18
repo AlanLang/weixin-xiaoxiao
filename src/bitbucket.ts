@@ -35,7 +35,8 @@ export async function getUserOpenPRs(username: string): Promise<BitbucketPR[]> {
     "/projects/CHART/repos/duchamp/pull-requests",
     { state: "OPEN", role: "AUTHOR", username, limit: "50" }
   );
-  return data.values;
+  // API 的 role+username 过滤不可靠，客户端再过滤一次确保准确
+  return data.values.filter((pr) => pr.author.user.name === username);
 }
 
 
