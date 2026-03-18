@@ -10,4 +10,8 @@ export const config = {
   botId: required("WECOM_BOT_ID"),
   secret: required("WECOM_BOT_SECRET"),
   botName: process.env.BOT_NAME ?? "晓晓",
+  bitbucket: {
+    baseUrl: required("BITBUCKET_BASE_URL"),
+    token: required("BITBUCKET_TOKEN"),
+  },
 };
