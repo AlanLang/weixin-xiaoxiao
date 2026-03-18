@@ -38,22 +38,37 @@ export async function getUserOpenPRs(username: string): Promise<BitbucketPR[]> {
   return data.values;
 }
 
+function relativeTime(timestamp: number): string {
+  const diff = Date.now() - timestamp;
+  const days = Math.floor(diff / 86400000);
+  if (days === 0) return "今天";
+  if (days === 1) return "昨天";
+  if (days < 30) return `${days} 天前`;
+  const months = Math.floor(days / 30);
+  return `${months} 个月前`;
+}
+
 /** 将 PR 列表格式化为 Markdown 字符串 */
 export function formatPRList(prs: BitbucketPR[], username: string): string {
   if (prs.length === 0) {
-    return `**${username}** 在 duchamp 仓库暂无开放中的 PR。`;
+    return `> 📭 **${username}** 在 duchamp 暂无开放中的 PR`;
   }
 
-  const lines = [`**${username}** 在 duchamp 的开放 PR（共 ${prs.length} 个）：\n`];
+  const lines = [`## 📋 duchamp 开放 PR（${prs.length} 个）\n`];
 
-  for (const pr of prs) {
-    const date = new Date(pr.createdDate).toLocaleDateString("zh-CN");
+  for (let i = 0; i < prs.length; i++) {
+    const pr = prs[i];
+    const url = pr.links.self[0].href;
     const approved = pr.reviewers.filter((r) => r.approved).length;
     const total = pr.reviewers.length;
+    const hasOpenTask = pr.properties.openTaskCount > 0;
+
+    const approvalIcon = approved === total && total > 0 ? "✅" : "🔄";
+    const taskWarning = hasOpenTask ? `　⚠️ ${pr.properties.openTaskCount} 个待处理任务` : "";
+
     lines.push(
-      `**#${pr.id}** ${pr.title}\n` +
-      `> 提交时间：${date}　审批：${approved}/${total}　评论：${pr.properties.commentCount}\n` +
-      `> ${pr.links.self[0].href}\n`
+      `**${i + 1}.** [${pr.title}](${url})\n` +
+      `🕐 ${relativeTime(pr.updatedDate)}更新　${approvalIcon} ${approved}/${total} 审批　💬 ${pr.properties.commentCount} 评论${taskWarning}\n`
     );
   }
 
