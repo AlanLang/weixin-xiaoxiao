@@ -1,6 +1,5 @@
-import { WSClient, generateReqId } from "@wecom/aibot-node-sdk";
-import type { WsFrame } from "@wecom/aibot-node-sdk";
-import { getUserOpenPRs, formatPRList } from "../bitbucket";
+import type { WSClient, WsFrame } from "@wecom/aibot-node-sdk";
+import { route } from "../router";
 
 function sessionLabel(body: WsFrame["body"]): string {
   return body.chattype === "group" ? `群(${body.chatid})` : "单聊";
@@ -9,21 +8,11 @@ function sessionLabel(body: WsFrame["body"]): string {
 export function registerMessageHandlers(client: WSClient) {
   client.on("message.text", async (frame: WsFrame) => {
     const { from, text } = frame.body;
-    const content = text?.content?.trim() ?? "";
-    console.log(`[文本] ${sessionLabel(frame.body)} ${from.userid}: ${content}`);
-
-    const streamId = generateReqId("stream");
-    try {
-      const prs = await getUserOpenPRs(from.userid);
-      const reply = formatPRList(prs, from.userid);
-      await client.replyStream(frame, streamId, reply, true);
-    } catch (err) {
-      console.error(`[Bitbucket] 查询 ${from.userid} PR 失败:`, err);
-      await client.replyStream(frame, streamId, "查询 PR 列表失败，请稍后再试。", true);
-    }
+    console.log(`[文本] ${sessionLabel(frame.body)} ${from.userid}: ${text?.content}`);
+    await route(frame, client);
   });
 
-  client.on("message.voice", async (frame: WsFrame) => {
+  client.on("message.voice", (frame: WsFrame) => {
     const { from, voice } = frame.body;
     console.log(`[语音] ${sessionLabel(frame.body)} ${from.userid}: ${voice?.text ?? ""}`);
   });

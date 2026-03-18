@@ -14,4 +14,9 @@ export const config = {
     baseUrl: required("BITBUCKET_BASE_URL"),
     token: required("BITBUCKET_TOKEN"),
   },
+  ai: {
+    baseUrl: required("AI_BASE_URL"),
+    apiKey: required("AI_API_KEY"),
+    model: process.env.AI_MODEL ?? "claude-sonnet-4-6",
+  },
 };
