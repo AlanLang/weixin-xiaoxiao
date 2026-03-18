@@ -12,7 +12,7 @@ interface Command {
 const commands: Command[] = [
   {
     // 查询自己的 PR 列表
-    match: (text) => /^(我的\s*pr|查pr|pr列表)$/i.test(text.trim()),
+    match: (text) => text === "" || /^(我的\s*pr|查pr|pr列表)$/i.test(text),
     handle: async (frame, client) => {
       const username = frame.body.from.userid;
       const streamId = generateReqId("stream");
