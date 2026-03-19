@@ -9,6 +9,18 @@ const client = new OpenAI({
 const SYSTEM_PROMPT = `你是晓晓，一个在企业微信里帮助团队成员的 AI 助手。
 回答简洁专业，用中文回复，除非用户用其他语言提问。`;
 
+/** 单次调用 AI，返回完整回复 */
+export async function chat(message: string, systemPrompt?: string): Promise<string> {
+  const response = await client.chat.completions.create({
+    model: config.ai.model,
+    messages: [
+      { role: "system", content: systemPrompt ?? SYSTEM_PROMPT },
+      { role: "user", content: message },
+    ],
+  });
+  return response.choices[0]?.message?.content ?? "";
+}
+
 /** 流式调用 AI，通过 onChunk 逐块回调内容 */
 export async function streamChat(
   message: string,
