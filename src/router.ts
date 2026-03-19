@@ -1,6 +1,7 @@
 import type { WSClient, WsFrame } from "@wecom/aibot-node-sdk";
 import { generateReqId } from "@wecom/aibot-node-sdk";
-import { getUserOpenPRs, formatPRList } from "./bitbucket";
+import { getUserOpenPRs, formatPRList, getReviewersToMention } from "./bitbucket";
+import { sendMention } from "./webhook";
 import { streamChat } from "./ai";
 
 interface Command {
@@ -19,6 +20,10 @@ const commands: Command[] = [
       try {
         const prs = await getUserOpenPRs(username);
         await client.replyStream(frame, streamId, formatPRList(prs, username), true);
+        const reviewers = getReviewersToMention(prs);
+        if (reviewers.length > 0) {
+          await sendMention(reviewers, "请及时审核以上 PR，谢谢！");
+        }
       } catch (err) {
         console.error("[PR] 查询失败:", err);
         await client.replyStream(frame, streamId, "查询 PR 列表失败，请稍后再试。", true);

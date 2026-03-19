@@ -10,6 +10,9 @@ export const config = {
   botId: required("WECOM_BOT_ID"),
   secret: required("WECOM_BOT_SECRET"),
   botName: process.env.BOT_NAME ?? "晓晓",
+  webhookKey: required("WECOM_WEBHOOK_KEY"),
+  groupChatId: required("WECOM_GROUP_CHAT_ID"),
+  weatherCityCode: process.env.WEATHER_CITY_CODE ?? "101190201",
   bitbucket: {
     baseUrl: required("BITBUCKET_BASE_URL"),
     token: required("BITBUCKET_TOKEN"),

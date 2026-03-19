@@ -35,6 +35,21 @@ npm run build  # 编译到 dist/
 npm start      # 运行编译产物
 ```
 
+## 部署
+
+服务以 systemctl 托管，**每次修改代码后需要重新构建并重启服务**：
+
+```bash
+npm run build && sudo systemctl restart weixin-xiaoxiao
+```
+
+其他常用命令：
+
+```bash
+sudo systemctl status weixin-xiaoxiao   # 查看运行状态
+sudo journalctl -u weixin-xiaoxiao -f   # 实时查看日志
+```
+
 ## 连接机制
 
 SDK 自动处理以下内容，无需手动干预：

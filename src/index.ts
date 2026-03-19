@@ -2,6 +2,8 @@ import { WSClient } from "@wecom/aibot-node-sdk";
 import { config } from "./config";
 import { registerMessageHandlers } from "./handlers/message";
 import { registerEventHandlers } from "./handlers/event";
+import { startServer } from "./server";
+import { sendMorningGreeting, scheduleMorningGreeting } from "./morning";
 
 const client = new WSClient({
   botId: config.botId,
@@ -21,6 +23,8 @@ registerMessageHandlers(client);
 registerEventHandlers(client);
 
 client.connect();
+startServer(client);
+scheduleMorningGreeting(() => sendMorningGreeting(client));
 
 // 优雅退出
 process.on("SIGINT", () => {
