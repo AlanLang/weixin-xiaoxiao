@@ -53,7 +53,7 @@ async function generateGreeting(weather: WeatherForecast | null, holiday: Holida
   const context = parts.length > 0 ? parts.join("；") : "普通工作日";
 
   return chat(
-    `请根据以下信息写一段早安问候，发给公司团队，风格俏皮活泼，适当使用 emoji，100 字以内。根据天气给出穿衣或出行小建议，节假日要特别提一下。\n\n${context}`,
+    `请根据以下信息写一段早安问候，发给公司团队，风格俏皮活泼，100 字以内。要求：第一行以一个符合当天天气的 emoji 开头，紧跟"早安！"，不要称呼"打工人"；正文根据天气给出穿衣或出行小建议；只有当信息中明确提到节假日时才特别提一下，不要自行添加节气、节日或任何特殊日子。\n\n${context}`,
     "你是晓晓，一个可爱有活力的企业微信机器人助手。"
   );
 }
@@ -65,7 +65,6 @@ export async function sendMorningGreeting(client: WSClient): Promise<void> {
   const greeting = await generateGreeting(weather, holiday);
 
   const lines: string[] = [];
-  if (weather) lines.push(`🌤️ **今日天气**：${weather.type} | ${weather.high} | ${weather.low}`);
   if (holiday) {
     lines.push(holiday.holiday ? `🎉 **今天是【${holiday.name}】假期，好好休息！**` : `📅 **注意**：今天是${holiday.name}假期调休，记得上班哦～`);
   }
